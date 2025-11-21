@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+}
+
+model Store {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  logoUrl     String?
+  description String?
+  websiteUrl  String?
+  affiliateUrl String?
+  isFeatured  Boolean  @default(false)
+  isPartner   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  coupons     Coupon[]
+  clicks      ClickLog[]
+}
+
+model Coupon {
+  id          Int      @id @default(autoincrement())
+  code        String?  // Nullable for Deals
+  title       String
+  description String?
+  type        String   // COUPON, DEAL, EXCLUSIVE
+  expiryDate  DateTime?
+  isVerified  Boolean  @default(false)
+  isHot       Boolean  @default(false)
+  isFeatured  Boolean  @default(false)
+  priority    Int      @default(0)
+  storeId     Int
+  affiliateUrl String?
+  store       Store    @relation(fields: [storeId], references: [id])
+  clicks      ClickLog[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Page {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  title     String
+  content   String   // HTML content
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id              Int      @id @default(autoincrement())
+  logoUrl         String?
+  logoText        String   @default("CouponHub")
+  primaryColor    String   @default("#3b82f6")
+  secondaryColor  String   @default("#8b5cf6")
+  footerText      String?
+  headerLinks     String?  // JSON array of links
+  footerLinks     String?  // JSON array of links
+  updatedAt       DateTime @updatedAt
+}
+
+model ClickLog {
+  id        Int      @id @default(autoincrement())
+  couponId  Int?
+  storeId   Int?
+  ipAddress String?
+  userAgent String?
+  country   String?
+  city      String?
+  deviceType String? // mobile, desktop, tablet
+  referrer  String?
+  createdAt DateTime @default(now())
+  coupon    Coupon?  @relation(fields: [couponId], references: [id])
+  store     Store?   @relation(fields: [storeId], references: [id])
+}
